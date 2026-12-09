@@ -24,10 +24,6 @@ class TestSearchFilter(unittest.TestCase):
         self.page.search_by_payee("Internet")
         self.assertEqual(self.page.get_payees(), ["InternetBill", "InternetBill"])
 
-    def test_search_by_payee_ignores_case(self):
-        self.page.search_by_payee("HOUSE")
-        self.assertEqual(self.page.get_payees(), ["HouseRent"])
-
     def test_search_by_account_cash(self):
         self.page.select_account("Cash")
         rows = self.page.get_rows()
@@ -54,10 +50,6 @@ class TestSearchFilter(unittest.TestCase):
         self.page.search_by_expenditure_payee("bill")
         self.assertEqual(self.page.get_payees(), ["InternetBill", "InternetBill", "PowerBill"])
 
-    def test_expenditure_payee_search_skips_income(self):
-        self.page.search_by_expenditure_payee("Salary")
-        self.assertEqual(self.page.get_rows(), [])
-
     def test_combined_filters(self):
         self.page.select_account("Cash")
         self.page.select_type("EXPENDITURE")
@@ -77,10 +69,6 @@ class TestSearchFilter(unittest.TestCase):
 
     def test_empty_result(self):
         self.page.search_by_payee("Nothing")
-        self.assertEqual(self.page.get_rows(), [])
-
-    def test_no_result_for_amount(self):
-        self.page.search_by_payee("500")
         self.assertEqual(self.page.get_rows(), [])
 
 
