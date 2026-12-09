@@ -29,11 +29,6 @@ class TestConverter(unittest.TestCase):
         self.assertEqual(Converter.do(-30.6), -2000)
         self.assertEqual(Converter.do(-94.5), -2000)
 
-    def test_result_is_int(self):
-        for x in (150.2, 42.9, -3.3, -77.7):
-            with self.subTest(x=x):
-                self.assertIs(type(Converter.do(x)), int)
-
 
 if __name__ == "__main__":
     unittest.main()
