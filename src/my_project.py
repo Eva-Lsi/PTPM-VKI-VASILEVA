@@ -1,175 +1,175 @@
-import logging
-import os
-import sys
-import re
+import logging  # Подключаем logging, чтобы вести журнал событий программы.
+import os  # Берём os для работы с папками и путями.
+import sys  # Берём sys для доступа к обычному выводу программы.
+import re  # Берём re для проверки строк по шаблонам, то есть правилам записи.
 
 
-log_format = "%(asctime)s | [%(levelname)-7s] | %(message)s"
-date_format = "%Y-%m-%d %H:%M:%S"
+vid_zapisi = "%(asctime)s | [%(levelname)-7s] | %(message)s"  # Сначала показываем время, затем уровень важности и само сообщение.
+vid_daty = "%Y-%m-%d %H:%M:%S"  # Задаём порядок вывода года, месяца, дня, часов, минут и секунд.
 
-log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logs")
-os.makedirs(log_dir, exist_ok=True)
+papka_zhurnala = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logs")  # От папки этого файла поднимаемся на уровень выше и выбираем папку logs.
+os.makedirs(papka_zhurnala, exist_ok=True)  # Создаём папку для журнала. Если она уже есть, ошибки не будет.
 
-logging.basicConfig(
-    level=logging.DEBUG,
-    format=log_format,
-    datefmt=date_format,
-    handlers=[
-        logging.StreamHandler(sys.stdout),
-        logging.FileHandler(os.path.join(log_dir, "file_txt.log"), encoding="utf-8")
-    ]
-)
+logging.basicConfig(  # Начинаем общую настройку журнала событий.
+    level=logging.DEBUG,  # DEBUG разрешает записывать подробные сообщения и более важные события.
+    format=vid_zapisi,  # Передаём шаблон каждой записи.
+    datefmt=vid_daty,  # Указываем формат времени внутри записи.
+    handlers=[  # Перечисляем, куда направлять сообщения.
+        logging.StreamHandler(sys.stdout),  # Первый получатель выводит сообщения в консоль.
+        logging.FileHandler(os.path.join(papka_zhurnala, "file_txt.log"), encoding="utf-8")  # Второй записывает их в file_txt.log с поддержкой русских букв.
+    ]  # Закрываем список получателей.
+)  # Завершаем настройку журнала.
 
-logging.info("Логгер успешно сконфигурирован")
-logging.info("Приложение запущено")
-
-
-BLACKLIST = {
-    "admin",
-    "administrator",
-    "root",
-    "user",
-    "test"
-}
+logging.info("Логгер успешно сконфигурирован")  # info записывает обычное сообщение о готовности журнала.
+logging.info("Приложение запущено")  # Отмечаем начало работы программы.
 
 
-def mask_password(password_value):
-    if password_value is None:
-        return ""
-    return "-".join(str(ord(character)) for character in str(password_value))
+ZAPRESHCHENNYE_IMENA = {  # Создаём множество логинов, которые нельзя использовать.
+    "admin",  # Запрещаем сокращение от «администратор».
+    "administrator",  # Запрещаем полное название администратора.
+    "root",  # Запрещаем root, имя пользователя с особыми правами.
+    "user",  # Запрещаем общее имя «пользователь».
+    "test"  # Запрещаем учебное имя «тест».
+}  # Закрываем набор запрещённых имён.
 
 
-def validate_login(login_value):
-    if not login_value:
-        return False, "Логин не может быть пустым"
-
-    if login_value.lower() in BLACKLIST:
-        return False, "Логин находится в черном списке"
-
-    phone_pattern = r"^\+\d-\d{3}-\d{3}-\d{4}$"
-    email_pattern = r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
-    login_pattern = r"^[A-Za-z0-9_]{5,}$"
-
-    if re.fullmatch(phone_pattern, login_value):
-        return True, ""
-
-    if re.fullmatch(email_pattern, login_value):
-        return True, ""
-
-    if re.fullmatch(login_pattern, login_value):
-        return True, ""
-
-    if len(login_value) < 5:
-        return False, "Логин должен содержать минимум 5 символов"
-
-    return False, (
-        "Логин может содержать только латинские буквы, "
-        "цифры и знак подчеркивания"
-    )
+def skryt_parol(parol):  # Функция заменяет символы учебного пароля их числовыми кодами.
+    if parol is None:  # Проверяем, отсутствует ли значение совсем. None означает «нет значения».
+        return ""  # Для отсутствующего пароля возвращаем пустую строку.
+    return "-".join(str(ord(simvol)) for simvol in str(parol))  # ord даёт код символа, str превращает его в текст, join соединяет коды дефисом. Это обратимо, используем учебные данные.
 
 
-def validate_password(password_value):
-    if not password_value:
-        return False, "Пароль не может быть пустым"
+def proverit_login(login):  # Функция проверяет логин и возвращает два значения, успех и причину отказа.
+    if not login:  # Проверяем, пуст ли логин.
+        return False, "Логин не может быть пустым"  # False означает отказ. Возвращаем его с пояснением и выходим.
 
-    if len(password_value) < 7:
-        return False, "Пароль должен содержать минимум 7 символов"
+    if login.lower() in ZAPRESHCHENNYE_IMENA:  # lower переводит буквы в маленькие. Даже ROOT попадёт под запрет.
+        return False, "Логин находится в черном списке"  # Сообщаем, что это имя использовать нельзя.
 
-    password_pattern = (
-        r"[А-Яа-яЁё0-9!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>/?]+"
-    )
+    telefon = r"^\+\d-\d{3}-\d{3}-\d{4}$"  # Шаблон телефона от начала ^ до конца $. \d означает цифру, {3} требует три цифры. Пример +7-913-123-4567.
+    pochta = r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"  # Шаблон почты требует имя, @, адрес с точкой и хотя бы две буквы в конце.
+    imya = r"^[A-Za-z0-9_]{5,}$"  # Допускаем латинские буквы, цифры и подчёркивание. {5,} означает минимум пять символов.
 
-    if not re.fullmatch(password_pattern, password_value):
-        return False, (
-            "Пароль может содержать только кириллицу, "
-            "цифры и специальные символы"
-        )
+    if re.fullmatch(telefon, login):  # fullmatch проверяет, совпадает ли вся строка с шаблоном телефона.
+        return True, ""  # При совпадении возвращаем успех и пустую строку вместо ошибки.
 
-    if not re.search(r"[А-ЯЁ]", password_value):
-        return False, "Пароль должен содержать заглавную букву"
+    if re.fullmatch(pochta, login):  # Проверяем всю строку по шаблону почты.
+        return True, ""  # Принимаем адрес как логин.
 
-    if not re.search(r"[а-яё]", password_value):
-        return False, "Пароль должен содержать строчную букву"
+    if re.fullmatch(imya, login):  # Проверяем вариант обычного имени.
+        return True, ""  # Принимаем имя без ошибки.
 
-    if not re.search(r"\d", password_value):
-        return False, "Пароль должен содержать цифру"
+    if len(login) < 5:  # len считает символы. Проверяем, меньше ли их пяти.
+        return False, "Логин должен содержать минимум 5 символов"  # Объясняем, что имя слишком короткое.
 
-    if not re.search(
-        r"[!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>/?]",
-        password_value
-    ):
-        return False, "Пароль должен содержать специальный символ"
-
-    return True, ""
+    return False, (  # Возвращаем отказ вместе с длинным сообщением, разбитым для удобства.
+        "Логин может содержать только латинские буквы, "  # Первая часть поясняет, какие буквы разрешены.
+        "цифры и знак подчеркивания"  # Python сам присоединит эту часть про цифры и подчёркивание.
+    )  # Завершаем текст причины отказа.
 
 
-def registration(login_value, password_value, confirmation_value):
-    masked_password = mask_password(password_value)
-    masked_confirmation = mask_password(confirmation_value)
+def proverit_parol(parol):  # Функция проверяет пароль по правилам задания.
+    if not parol:  # Проверяем, оставили ли пароль пустым.
+        return False, "Пароль не может быть пустым"  # Сообщаем об отсутствии пароля.
 
-    try:
-        login_valid, login_error = validate_login(login_value)
+    if len(parol) < 7:  # Проверяем, меньше ли семи символов в пароле.
+        return False, "Пароль должен содержать минимум 7 символов"  # Объясняем требование к минимальной длине.
 
-        if not login_valid:
-            logging.error(
-                f"Неуспешная регистрация: login={login_value}, "
-                f"password={masked_password}, "
-                f"confirmation={masked_confirmation}, "
-                f"ошибка={login_error}"
-            )
-            return False, login_error
+    shablon_parolya = (  # Начинаем задавать шаблон допустимого пароля.
+        r"[А-Яа-яЁё0-9!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>/?]+"  # Скобки [] перечисляют русские буквы, цифры и знаки. Плюс требует минимум один символ из набора.
+    )  # Завершаем запись шаблона.
 
-        password_valid, password_error = validate_password(password_value)
+    if not re.fullmatch(shablon_parolya, parol):  # Если хотя бы один символ запрещён, вся строка не совпадёт с шаблоном.
+        return False, (  # Готовим отказ с объяснением.
+            "Пароль может содержать только кириллицу, "  # Первая часть сообщения называет разрешённые буквы.
+            "цифры и специальные символы"  # Добавляем остальные разрешённые символы.
+        )  # Заканчиваем текст ошибки.
 
-        if not password_valid:
-            logging.error(
-                f"Неуспешная регистрация: login={login_value}, "
-                f"password={masked_password}, "
-                f"confirmation={masked_confirmation}, "
-                f"ошибка={password_error}"
-            )
-            return False, password_error
+    if not re.search(r"[А-ЯЁ]", parol):  # search ищет хотя бы одну большую русскую букву, включая Ё. not означает, что её не нашли.
+        return False, "Пароль должен содержать заглавную букву"  # Просим добавить заглавную букву.
 
-        if password_value != confirmation_value:
-            mismatch_error = "Пароль и подтверждение пароля не совпадают"
+    if not re.search(r"[а-яё]", parol):  # Проверяем, отсутствует ли маленькая русская буква, включая ё.
+        return False, "Пароль должен содержать строчную букву"  # Просим добавить строчную букву.
 
-            logging.error(
-                f"Неуспешная регистрация: login={login_value}, "
-                f"password={masked_password}, "
-                f"confirmation={masked_confirmation}, "
-                f"ошибка={mismatch_error}"
-            )
+    if not re.search(r"\d", parol):  # Проверяем, отсутствует ли цифра. В шаблоне \d обозначает одну цифру.
+        return False, "Пароль должен содержать цифру"  # Просим добавить цифру.
 
-            return False, mismatch_error
+    if not re.search(  # Ищем хотя бы один специальный знак. Отказ будет, если ничего не нашли.
+        r"[!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>/?]",  # Передаём набор подходящих знаков, например ! или @.
+        parol  # Указываем строку, в которой нужно искать.
+    ):  # Закрываем вызов поиска и начинаем блок для случая без совпадений.
+        return False, "Пароль должен содержать специальный символ"  # Сообщаем, что не хватает специального знака.
 
-        logging.info(
-            f"Успешная регистрация: login={login_value}, "
-            f"password={masked_password}, "
-            f"confirmation={masked_confirmation}, "
-            f"результат=True"
-        )
-
-        return True, ""
-
-    except (ValueError, TypeError, AttributeError, re.error):
-        logging.exception(
-            f"Ошибка при проверке регистрации: login={login_value}, "
-            f"password={masked_password}, "
-            f"confirmation={masked_confirmation}"
-        )
-        return False, "Ошибка выполнения программы"
+    return True, ""  # Все правила выполнены. Возвращаем успех и пустой текст ошибки.
 
 
-if __name__ == "__main__":
-    user_login = input("Введите логин: ")
-    user_password = input("Введите пароль: ")
-    user_confirmation = input("Подтвердите пароль: ")
+def registratsiya(login, parol, povtor):  # Объединяем проверки логина, пароля и его повтора. В отчёте эта функция называется registration.
+    kody_parolya = skryt_parol(parol)  # Заранее заменяем пароль его числовыми кодами для журнала.
+    kody_povtora = skryt_parol(povtor)  # Так же обрабатываем повторный ввод.
 
-    registration_result, registration_message = registration(
-        user_login,
-        user_password,
-        user_confirmation
-    )
+    try:  # try начинает участок, где будем перехватывать перечисленные ниже ошибки Python.
+        login_veren, oshibka_logina = proverit_login(login)  # Получаем отдельно признак правильного логина и описание ошибки.
 
-    print("Результат:", registration_result)
-    print("Сообщение:", registration_message)
+        if not login_veren:  # Если логин не прошёл проверку, выполняем следующие строки.
+            logging.error(  # error записывает событие с пометкой об ошибке.
+                f"Неуспешная регистрация: login={login}, "  # Буква f позволяет подставить в текст значение логина из фигурных скобок.
+                f"password={kody_parolya}, "  # Добавляем числовые коды пароля.
+                f"confirmation={kody_povtora}, "  # Добавляем коды повторного ввода.
+                f"ошибка={oshibka_logina}"  # Вставляем причину отказа по логину.
+            )  # Отправляем собранную строку в журнал.
+            return False, oshibka_logina  # Прерываем регистрацию до проверки пароля и возвращаем причину.
+
+        parol_veren, oshibka_parolya = proverit_parol(parol)  # Проверяем пароль и получаем пару из признака успеха и пояснения.
+
+        if not parol_veren:  # Заходим в этот блок при неверном пароле.
+            logging.error(  # Готовим запись об ошибке пароля.
+                f"Неуспешная регистрация: login={login}, "  # Указываем, для какого логина произошёл отказ.
+                f"password={kody_parolya}, "  # Записываем коды введённого пароля.
+                f"confirmation={kody_povtora}, "  # Добавляем коды повтора.
+                f"ошибка={oshibka_parolya}"  # Уточняем, какое правило для пароля нарушено.
+            )  # Завершаем запись об ошибке.
+            return False, oshibka_parolya  # Возвращаем отказ с объяснением про пароль.
+
+        if parol != povtor:  # Знак != читается «не равно». Сравниваем два ввода пароля.
+            oshibka_povtora = "Пароль и подтверждение пароля не совпадают"  # Запоминаем сообщение, которое увидит пользователь.
+
+            logging.error(  # Готовим запись о несовпадении паролей.
+                f"Неуспешная регистрация: login={login}, "  # Подставляем логин в сообщение.
+                f"password={kody_parolya}, "  # Указываем коды первого ввода.
+                f"confirmation={kody_povtora}, "  # Указываем коды повтора.
+                f"ошибка={oshibka_povtora}"  # Вставляем подготовленное объяснение несовпадения.
+            )  # Заканчиваем запись в журнал.
+
+            return False, oshibka_povtora  # Возвращаем отказ из-за несовпадения.
+
+        logging.info(  # Если все проверки пройдены, записываем обычное сообщение.
+            f"Успешная регистрация: login={login}, "  # Добавляем логин успешной регистрации.
+            f"password={kody_parolya}, "  # Добавляем коды пароля.
+            f"confirmation={kody_povtora}, "  # Добавляем коды совпавшего повтора.
+            f"результат=True"  # Отмечаем успех словом True.
+        )  # Завершаем сообщение об успехе.
+
+        return True, ""  # Возвращаем успех без текста ошибки.
+
+    except (ValueError, TypeError, AttributeError, re.error):  # Перехватываем неверное значение, неподходящий тип, отсутствие свойства или ошибку шаблона.
+        logging.exception(  # exception записывает причину неожиданного сбоя и место в коде.
+            f"Ошибка при проверке регистрации: login={login}, "  # Добавляем логин, на котором произошёл сбой.
+            f"password={kody_parolya}, "  # Прикладываем коды пароля.
+            f"confirmation={kody_povtora}"  # Прикладываем коды подтверждения.
+        )  # Завершаем запись о сбое.
+        return False, "Ошибка выполнения программы"  # Возвращаем отказ с общим сообщением вместо аварийного завершения.
+
+
+if __name__ == "__main__":  # При прямом запуске файла просим ввод. При импорте в тесты пропускаем этот блок.
+    vvedennyi_login = input("Введите логин: ")  # input показывает подсказку и возвращает набранную строку логина.
+    vvedennyi_parol = input("Введите пароль: ")  # Считываем пароль с клавиатуры.
+    vvedennyi_povtor = input("Подтвердите пароль: ")  # Запрашиваем его ещё раз.
+
+    uspekh, soobshchenie = registratsiya(  # Вызываем регистрацию, чтобы получить два ответа в переменные слева.
+        vvedennyi_login,  # Первым передаём логин.
+        vvedennyi_parol,  # Вторым передаём пароль.
+        vvedennyi_povtor  # Третьим передаём повтор.
+    )  # Завершаем вызов функции и получаем пару значений.
+
+    print("Результат:", uspekh)  # print выводит True при успехе и False при отказе.
+    print("Сообщение:", soobshchenie)  # Печатаем причину отказа или пустое сообщение при успехе.

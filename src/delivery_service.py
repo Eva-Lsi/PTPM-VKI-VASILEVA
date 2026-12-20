@@ -1,48 +1,48 @@
-import datetime
+import datetime  # Берём средства для вычисления дат.
 
 
-def calculate_delivery_cost(weight: float, distance: int, package_type: str, is_express: bool = False) -> tuple:
-    """
-    Расчет стоимости и параметров доставки посылки.
-    Возвращает: (стоимость_в_рублях, дата_доставки)
-    В случае критических ошибок или неверных параметров возвращает (-1, "0000-00-00").
-    """
+def calculate_delivery_cost(weight: float, distance: int, package_type: str, is_express: bool = False) -> tuple:  # Расчёт доставки из задания. weight — вес, distance — путь, package_type — вид, is_express — срочность. Возвращаем пару.
+    # Расчёт стоимости и даты доставки из учебного задания.
+    # Первое значение пары означает стоимость в рублях.
+    # Второе значение означает дату доставки.
+    # По условию для неверных данных ожидаем пару (-1, "0000-00-00").
+    # Имена из отчёта и номера строк оставлены для сверки с исходником.
 
     # TODO: Проверить физические ограничения на вес и дистанцию (границы до 50кг и 5000км)
-    if weight < 0.1 or weight > 50.0 or distance < 1 or distance > 5000:
-        return -1, "0000-00-00"
+    if weight < 0.1 or weight > 50.0 or distance < 1 or distance > 5000:  # Проверяем вес от 0.1 до 50 кг и путь от 1 до 5000 км. При весе «abc» сравнение ломается.
+        return -1, "0000-00-00"  # При выходе за пределы возвращаем код отказа и условную нулевую дату.
 
-    valid_types = ["обычный", "хрупкий", "опасный"]
-    if package_type not in valid_types:
-        return -1, "0000-00-00"
+    dopustimye_vidy = ["обычный", "хрупкий", "опасный"]  # Перечисляем три допустимых вида посылок.
+    if package_type not in dopustimye_vidy:  # Проверяем, отсутствует ли выбранный вид в списке.
+        return -1, "0000-00-00"  # Отклоняем неизвестный вид тем же кодом ошибки.
 
     # Базовые тарифные сетки
-    base_cost = 200
-    distance_cost = distance * 5
-    total_cost = base_cost + distance_cost
+    bazovaya_tsena = 200  # Начальная стоимость равна 200 рублям.
+    tsena_za_put = distance * 5  # За каждый километр прибавляем 5 рублей.
+    total_cost = bazovaya_tsena + tsena_za_put  # total_cost означает общую цену. Складываем основу и плату за путь.
 
     # Рассчитываем весовые коэффициенты
-    if weight > 5.0 and weight < 20.0:
-        total_cost *= 1.2
-    elif weight >= 20.0:
-        total_cost *= 1.5
+    if weight > 5.0 and weight < 20.0:  # Средний вес строго больше 5 и строго меньше 20 кг.
+        total_cost *= 1.2  # Умножаем текущую цену на 1.2, то есть добавляем 20 процентов.
+    elif weight >= 20.0:  # Иначе проверяем, весит ли посылка 20 кг или больше.
+        total_cost *= 1.5  # Увеличиваем цену в полтора раза.
 
-    if package_type == "хрупкий":
-        total_cost += 300
-    elif package_type == "опасный":
-        total_cost += 1000
+    if package_type == "хрупкий":  # Проверяем, хрупкая ли посылка.
+        total_cost += 300  # Добавляем за хрупкость 300 рублей.
+    elif package_type == "опасный":  # Иначе проверяем, опасная ли посылка.
+        total_cost += 1000  # Добавляем за опасный груз 1000 рублей.
 
-    if is_express:
-        total_cost *= 0.5
+    if is_express:  # Проверяем, выбрана ли срочная доставка.
+        total_cost *= 0.5  # Ошибка из отчёта. Умножение на 0.5 уменьшает цену вдвое, хотя тест ждёт доплату.
 
     # Логика расчета времени транспортировки
-    current_date = datetime.date(2026, 9, 3)  # Фиксированная дата отправки
+    data_otpravki = datetime.date(2026, 9, 3)  # Устанавливаем одинаковую дату отправки для всех примеров, 3 сентября 2026 года.
 
-    days_needed = max(1, distance // 500)
+    days_needed = max(1, distance // 500)  # days_needed означает срок в днях. Делим путь на 500 без остатка и берём минимум один день.
 
-    if is_express:
-        days_needed = days_needed // 2
+    if is_express:  # Для срочной доставки меняем срок.
+        days_needed = days_needed // 2  # Ошибка из отчёта. Деление без остатка даёт 0 дней при исходном сроке в 1 день.
 
-    delivery_date = current_date + datetime.timedelta(days=days_needed)
+    data_dostavki = data_otpravki + datetime.timedelta(days=days_needed)  # timedelta задаёт промежуток времени. Прибавляем его к дате отправки.
 
-    return int(total_cost), delivery_date.strftime("%Y-%m-%d")
+    return int(total_cost), data_dostavki.strftime("%Y-%m-%d")  # Возвращаем цену без дробной части и дату текстом в порядке год, месяц, день.
