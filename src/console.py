@@ -1,15 +1,11 @@
-from abc import ABC, abstractmethod
-
-
-class UserInterface(ABC):
-    @abstractmethod
-    def ask(self):
-        pass
-
-
-class ConsoleInterface(UserInterface):
-    def ask(self):
-        login = input("Логин: ")
-        password = input("Пароль: ")
-        confirmation = input("Подтверждение пароля: ")
-        return login, password, confirmation
+from abc import ABC, abstractmethod  # Из abc берём основу для общего шаблона и пометку для обязательного метода.
+class VvodDannykh(ABC):  # ABC задаёт общие правила для всех способов ввода данных.
+    @abstractmethod  # Знак @ помечает метод, который должен быть реализован в дочернем классе.
+    def sprosit(self):  # Объявляем способ запроса данных. self обозначает сам объект ввода.
+        pass  # pass ничего не делает. Здесь есть только требование к будущему методу.
+class VvodSKlaviatury(VvodDannykh):  # Этот класс выполняет правила ввода и читает ответы с клавиатуры.
+    def sprosit(self):  # Определяем, как именно запросить три значения.
+        login = input("Логин: ")  # input показывает подсказку и возвращает введённый логин как строку.
+        parol = input("Пароль: ")  # Читаем введённый пароль.
+        povtor = input("Подтверждение пароля: ")  # Просим повторить пароль для сравнения.
+        return login, parol, povtor  # Возвращаем три значения в том же порядке, в котором их вводили.

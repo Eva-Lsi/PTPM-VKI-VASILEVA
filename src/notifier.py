@@ -1,12 +1,12 @@
-from abc import ABC, abstractmethod
+from abc import ABC, abstractmethod  # Из abc берём основу для общего шаблона и пометку для обязательного метода.
 
 
-class Notifier(ABC):
-    @abstractmethod
-    def send(self, text):
-        pass
+class Uvedomitel(ABC):  # Описываем общее правило для всех способов уведомления.
+    @abstractmethod  # Помечаем отправку как обязательное действие.
+    def otpravit(self, tekst):  # Метод принимает сам объект и текст сообщения.
+        pass  # Оставляем действие пустым, его определит дочерний класс.
 
 
-class MailNotifier(Notifier):
-    def send(self, text):
-        print(f"Письмо на сервер отправлено: {text}")
+class PochtovyiUvedomitel(Uvedomitel):  # Создаём учебный вариант уведомителя для имитации письма.
+    def otpravit(self, tekst):  # Указываем, что делать с полученным текстом.
+        print(f"Письмо на сервер отправлено: {tekst}")  # Вставляем текст в фигурные скобки и печатаем строку. Реального письма нет.
